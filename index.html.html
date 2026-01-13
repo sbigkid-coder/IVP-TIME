@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Shot AI">
+    <meta name="theme-color" content="#e0c3fc">
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏱️</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23FF2E63%22 rx=%2220%22/><text x=%2250%22 y=%2250%22 font-size=%2250%22 text-anchor=%22middle%22 dy=%22.35em%22>⏱️</text></svg>">
+
+    <title>Premium Shot AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --accent: #FF2E63;
+            --accent-glow: rgba(255, 46, 99, 0.4);
+            --text: #252A34;
+            --glass: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.9);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            font-family: 'Prompt', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+            -ms-overflow-style: none;
+            scrollbar-width: none; 
+            /* ป้องกันการเลือกข้อความ (เหมือนแอป) */
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        *::-webkit-scrollbar { display: none; }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            /* รองรับรอยบาก iPhone (Safe Area) */
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            overflow: hidden; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%);
+        }
+
+        .app-frame {
+            width: 100%;
+            height: 100%;
+            max-width: 450px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 10px 20px 20px 20px;
+        }
+
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid var(--glass-border);
+            border-radius: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 15px;
+            flex: 1; 
+            justify-content: space-between;
+        }
+
+        .header-row {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .app-name { font-size: 14px; font-weight: 700; color: #666; letter-spacing: 1px; text-transform: uppercase; }
+        
+        .header-actions { display: flex; gap: 8px; }
+        
+        .btn-reset {
+            width: 32px; height: 32px;
+            border-radius: 50%; border: none;
+            background: #FFE2E5; color: var(--accent);
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: transform 0.2s;
+        }
+        .btn-reset:active { transform: rotate(-180deg); }
+
+        .btn-now {
+            font-size: 12px; font-weight: 700; color: white;
+            background: #252A34; padding: 6px 14px;
+            border-radius: 20px; border: none; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .btn-now:active { transform: scale(0.95); }
+
+        .result-wrapper { text-align: center; padding: 5px 0; }
+        .result-label { font-size: 13px; color: #888; font-weight: 500; }
+        .result-time {
+            font-size: 68px; font-weight: 700; color: var(--text);
+            line-height: 1; letter-spacing: -2px; margin: 2px 0;
+            text-shadow: 2px 2px 0px rgba(255,255,255,0.5);
+        }
+        .result-badge {
+            background: var(--accent); color: white;
+            padding: 4px 14px; border-radius: 50px;
+            font-size: 13px; display: inline-block;
+            box-shadow: 0 5px 15px var(--accent-glow);
+        }
+
+        .time-control {
+            display: flex; align-items: center; gap: 10px; margin: 5px 0;
+            background: rgba(255,255,255,0.6); padding: 6px 20px;
+            border-radius: 16px; border: 1px solid rgba(255,255,255,0.8);
+        }
+        select {
+            background: transparent; border: none; font-size: 22px; font-weight: 700;
+            color: var(--text); outline: none; text-align: center; appearance: none;
+        }
+        .colon { font-size: 22px; font-weight: 700; color: #AAA; margin-top: -4px;}
+
+        .grid-wrapper {
+            width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 5px;
+        }
+        .btn-time {
+            background: white; border: 1px solid rgba(255,255,255,0.8);
+            border-radius: 16px; aspect-ratio: 1/1; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            transition: all 0.1s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        /* Touch friendly active state */
+        .btn-time:active, .btn-time.touch-active { 
+            transform: scale(0.9); background: var(--accent); border-color: var(--accent); 
+        }
+        .btn-time:active span, .btn-time:active small,
+        .btn-time.touch-active span, .btn-time.touch-active small { color: white; }
+
+        .btn-time span { font-size: 18px; font-weight: 700; color: var(--text); }
+        .btn-time small { font-size: 9px; color: #999; margin-top: 2px; }
+
+        .custom-row { width: 100%; display: flex; gap: 10px; margin-top: 5px;}
+        .input-box {
+            flex: 1; padding: 12px; border-radius: 16px; border: none;
+            background: white; text-align: center; font-size: 16px; font-weight: 600;
+            outline: none; box-shadow: inset 0 2px 5px rgba(0,0,0,0.03);
+            /* ป้องกัน Zoom เวลาจิ้ม Input บนมือถือ */
+            font-size: 16px; 
+        }
+        .btn-go {
+            width: 50px; border-radius: 16px; border: none;
+            background: var(--text); color: white; cursor: pointer;
+        }
+
+        .btn-set {
+            width: 100%; padding: 16px;
+            background: linear-gradient(135deg, #252A34 0%, #161a22 100%);
+            color: white; border: none; border-radius: 24px;
+            font-size: 16px; font-weight: 700;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px;
+            transition: transform 0.2s;
+            /* ทำให้กดง่ายขึ้น */
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-set:active { transform: scale(0.96); }
+
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.98); 
+            z-index: 200; display: flex; flex-direction: column;
+            transform: translateY(120%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 20px 20px calc(20px + env(safe-area-inset-bottom)) 20px;
+        }
+        .modal.open { transform: translateY(0); }
+
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; margin-top: env(safe-area-inset-top); }
+        .modal-title { font-size: 24px; font-weight: 700; color: var(--text); }
+        .btn-close {
+            background: #EEE; width: 40px; height: 40px; border-radius: 50%;
+            border: none; font-size: 20px; cursor: pointer;
+        }
+
+        .timeline { flex: 1; overflow-y: auto; padding-right: 5px; -webkit-overflow-scrolling: touch; }
+        .timeline-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: white; padding: 18px; border-radius: 20px;
+            margin-bottom: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-frame">
+        
+        <div class="glass-panel">
+            <div class="header-row">
+                <div class="app-name">AI SHOT CALC</div>
+                <div class="header-actions">
+                    <button class="btn-reset" onclick="resetAll()" title="เริ่มใหม่"><i class="fa-solid fa-rotate-right"></i></button>
+                    <button class="btn-now" onclick="setCurrentTime()"><i class="fa-solid fa-clock"></i> Now</button>
+                </div>
+            </div>
+
+            <div class="time-control">
+                <select id="hourSelect" onchange="reCalc()"></select>
+                <span class="colon">:</span>
+                <select id="minuteSelect" onchange="reCalc()"></select>
+            </div>
+
+            <div class="result-wrapper">
+                <div class="result-label">เวลาช็อตต่อไป</div>
+                <div class="result-time" id="resultTime">--:--</div>
+                <div class="result-badge" id="resultBadge">เลือกนาทีด้านล่าง</div>
+            </div>
+
+            <div class="grid-wrapper">
+                <div class="btn-time" onclick="calc(5)" ontouchstart=""><span>5</span><small>นาที</small></div>
+                <div class="btn-time" onclick="calc(10)" ontouchstart=""><span>10</span><small>นาที</small></div>
+                <div class="btn-time" onclick="calc(15)" ontouchstart=""><span>15</span><small>นาที</small></div>
+                <div class="btn-time" onclick="calc(20)" ontouchstart=""><span>20</span><small>นาที</small></div>
+                <div class="btn-time" onclick="calc(30)" ontouchstart=""><span>30</span><small>นาที</small></div>
+                <div class="btn-time" onclick="calc(45)" ontouchstart=""><span>45</span><small>นาที</small></div>
+                <div class="btn-time" onclick="calc(60)" ontouchstart=""><span>60</span><small>นาที</small></div>
+                <div class="btn-time" onclick="calc(90)" ontouchstart=""><span>90</span><small>นาที</small></div>
+            </div>
+
+            <div class="custom-row">
+                <input type="number" id="customInput" class="input-box" placeholder="กรอกเลขเอง...">
+                <button class="btn-go" onclick="calcCustom()"><i class="fa-solid fa-play"></i></button>
+            </div>
+        </div>
+
+        <button class="btn-set" onclick="openSet()" ontouchstart="">
+            <i class="fa-solid fa-layer-group"></i> ดูตารางรวม (5, 10, 15, 30)
+        </button>
+
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title">ตารางเวลา</div>
+                <small style="color:#888;" id="startTimeLabel">เริ่ม: --:--</small>
+            </div>
+            <button class="btn-close" onclick="closeSet()">&times;</button>
+        </div>
+        <div class="timeline" id="timelineList"></div>
+    </div>
+
+    <script>
+        let lastMins = 0;
+
+        window.onload = () => {
+            const h = document.getElementById('hourSelect');
+            const m = document.getElementById('minuteSelect');
+            for(let i=0;i<24;i++) h.add(new Option(pad(i), i));
+            for(let i=0;i<60;i++) m.add(new Option(pad(i), i));
+            setCurrentTime();
+        }
+
+        function setCurrentTime() {
+            const now = new Date();
+            document.getElementById('hourSelect').value = now.getHours();
+            document.getElementById('minuteSelect').value = now.getMinutes();
+            if(lastMins > 0) calc(lastMins);
+        }
+
+        function pad(n) { return String(n).padStart(2, '0'); }
+
+        function getTime() {
+            const h = parseInt(document.getElementById('hourSelect').value);
+            const m = parseInt(document.getElementById('minuteSelect').value);
+            const d = new Date();
+            d.setHours(h); d.setMinutes(m); d.setSeconds(0);
+            return d;
+        }
+
+        function calc(mins) {
+            lastMins = mins;
+            const target = new Date(getTime().getTime() + mins * 60000);
+            document.getElementById('resultTime').innerText = `${pad(target.getHours())}:${pad(target.getMinutes())}`;
+            document.getElementById('resultBadge').innerText = `อีก ${mins} นาที`;
+            
+            const t = document.getElementById('resultTime');
+            t.style.transform = "scale(1.1)";
+            setTimeout(()=> t.style.transform = "scale(1)", 200);
+        }
+
+        function calcCustom() {
+            const v = document.getElementById('customInput').value;
+            if(v) calc(parseInt(v));
+        }
+
+        function reCalc() {
+            if(lastMins > 0) calc(lastMins);
+        }
+
+        function resetAll() {
+            lastMins = 0;
+            setCurrentTime();
+            document.getElementById('resultTime').innerText = "--:--";
+            document.getElementById('resultBadge').innerText = "เลือกนาทีด้านล่าง";
+            document.getElementById('customInput').value = "";
+        }
+
+        function openSet() {
+            const start = getTime();
+            document.getElementById('startTimeLabel').innerText = `เริ่ม: ${pad(start.getHours())}:${pad(start.getMinutes())}`;
+            
+            const sets = [5, 10, 15, 30];
+            let html = '';
+            
+            sets.forEach(m => {
+                const t = new Date(start.getTime() + m * 60000);
+                html += `
+                    <div class="timeline-item">
+                        <div>
+                            <div style="font-size:12px; color:#999; font-weight:600;">อีก ${m} นาที</div>
+                            <div style="font-size:32px; font-weight:800; color:#252A34; line-height:1;">
+                                ${pad(t.getHours())}:${pad(t.getMinutes())}
+                            </div>
+                        </div>
+                        <div style="font-size:18px; color:#FF2E63; background:#FFE2E5; width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:50%;">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('timelineList').innerHTML = html;
+            document.getElementById('modal').classList.add('open');
+        }
+
+        function closeSet() {
+            document.getElementById('modal').classList.remove('open');
+        }
+    </script>
+</body>
+</html>
